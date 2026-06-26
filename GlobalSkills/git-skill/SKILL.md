@@ -8,7 +8,15 @@ description: >-
 
 # Git版本控制技能
 
-所有Git命令在项目根目录 `Project_With_AI_WS/` 下执行。默认分支为 `main`。
+自动检测当前 git 仓库根目录作为工作目录，自动检测默认分支。
+
+## 初始检测
+
+在执行任何操作前执行以下检测：
+
+1. **检测 git 根目录**：`git rev-parse --show-toplevel`，所有文件路径均相对于此
+2. **检测默认分支**：`git symbolic-ref refs/remotes/origin/HEAD 2>$null` 提取分支名，失败则使用 `main`
+3. 以下所有命令在 git 根目录下执行
 
 ## 1. 提交代码
 
@@ -19,11 +27,11 @@ description: >-
    - **小版本更新** — Z + 1（如 0.0.0 → 0.0.1）
    - **大版本更新** — Y + 1，Z 归零（如 0.0.0 → 0.1.0）
    - **超大型版本更新** — X + 1，Y、Z 归零（如 0.0.0 → 1.0.0）
-3. **读取当前版本号**：读取 `.version` 文件内容（若不存在则默认为 `0.0.0`）
+3. **读取当前版本号**：读取 git 根目录下 `.version` 文件内容（若不存在则默认为 `0.0.0`）
 4. **计算新版本号**：将当前版本号按 `.` 解析为 `X.Y.Z` 三个整数，按类型对对应位增量，然后拼接为 `X.Y.Z` 格式
 5. **创建版本文件**（不含 Commit Hash）：
-   - 读取旧版本文件 `Project_With_AI_WSversion{当前版本号}.txt`（若存在）
-   - 创建新文件 `Project_With_AI_WSversion{新版本号}.txt`：
+   - 读取旧版本文件 `{git根目录}/version{当前版本号}.txt`（若存在）
+   - 创建新文件 `{git根目录}/version{新版本号}.txt`：
      - 若旧文件存在，先将旧文件全部内容写入新文件
      - 空两行
      - 追加新版本信息（版本号、提交日期、提交信息、更新类型），内容格式如下：
@@ -54,12 +62,12 @@ description: >-
 2. 执行 `git log --oneline -20` 显示最近20条提交记录给用户
 3. 请用户选择要回退到的目标版本（通过commit hash）
 4. 执行 `git checkout <commit-hash>` 或 `git reset --hard <commit-hash>` 回退到指定版本
-5. 询问用户是否需要强制推送到远程（若需要，执行 `git push --force-with-lease origin main`）
+5. 询问用户是否需要强制推送到远程（若需要，执行 `git push --force-with-lease origin {默认分支名}`）
 6. 根据回退到的版本更新 `.version` 文件
 
 ## 3. 拉取最新代码 / 获取最新代码
 
 当用户说"拉取最新代码"或"获取最新代码"时：
 
-1. 执行 `git pull origin main`
+1. 执行 `git pull origin {默认分支名}`
 2. 告知用户拉取完成
